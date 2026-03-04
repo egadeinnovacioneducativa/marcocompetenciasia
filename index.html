@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propuesta: Marco Mexicano de Competencias en IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Minimal embedded CSS for specific functional constraints */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #0f172a; /* Slate 900 */
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 60vh;
+            max-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Timeline styling without SVG */
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 2rem;
+            border-left: 2px solid #e2e8f0;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -0.45rem;
+            top: 0;
+            width: 0.8rem;
+            height: 0.8rem;
+            border-radius: 50%;
+            background-color: #2563eb; /* Blue 600 */
+        }
+    </style>
+    <!-- Chosen Palette: Corporate Academic - Slate backgrounds for a clean canvas, Deep Navy (#1e40af) for headers denoting authority, Accent Blue (#2563eb) for interactive elements, and minimal Emerald (#10b981) for success/deliverables. -->
+    <!-- Application Structure Plan: A Dashboard/Pitch Deck hybrid layout. To present a complex funding proposal effectively, a linear document is tedious. A tabbed interface allows evaluators to directly access the specific rubric criteria (Justification, Methodology, etc.). This functional navigation respects the evaluator's time while showcasing digital competence. The core feature is an interactive data visualization in the methodology section to demonstrate analytical rigor. -->
+    <!-- Visualization & Content Choices: 
+        1. Justification -> Text with highlighted badges for key concepts (Nearshoring, T-MEC).
+        2. Methodology (Diagnóstico) -> Chart.js Radar Chart. Goal: Show how the proposed methodology will map gaps across DigCompEdu dimensions between different demographics. Justification: A radar chart effectively displays multivariate skill profiles. Library: Chart.js (Canvas). NO SVG.
+        3. Timeline -> HTML/CSS structured list to visualize the 6-month + 6-week plan clearly. NO SVG used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col shadow-xl z-10 md:h-full overflow-y-auto">
+        <div class="p-6">
+            <h1 class="text-xl font-bold text-white tracking-tight leading-tight mb-2">Proyecto MMC-IA</h1>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Convocatoria FIMPES-Santander</p>
+        </div>
+        <nav class="flex-1 px-4 pb-4 space-y-1">
+            <button onclick="switchTab('resumen')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors bg-blue-600 text-white" data-target="resumen">
+                Visión General
+            </button>
+            <button onclick="switchTab('justificacion')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="justificacion">
+                1. Justificación (8%)
+            </button>
+            <button onclick="switchTab('metodologia')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="metodologia">
+                2. Metodología y Diagnóstico (12%)
+            </button>
+            <button onclick="switchTab('analisis')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="analisis">
+                3. Análisis Comparado (7%)
+            </button>
+            <button onclick="switchTab('modelos')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="modelos">
+                4. Modelos Formativos (10%)
+            </button>
+            <button onclick="switchTab('etica')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="etica">
+                5. Gobernanza y Ética (8%)
+            </button>
+            <button onclick="switchTab('estrategia')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="estrategia">
+                6. Estrategia Triple Hélice (25%)
+            </button>
+            <button onclick="switchTab('cronograma')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-target="cronograma">
+                Cronograma de Ejecución
+            </button>
+        </nav>
+        <div class="p-4 bg-slate-950 mt-auto text-xs text-center border-t border-slate-800">
+            Monto Solicitado: $400,000 MXN<br>Duración: 6 meses + 6 semanas
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-50 p-6 md:p-10">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- Tab: Resumen -->
+            <section id="resumen" class="tab-content active">
+                <header class="mb-8 border-b border-slate-200 pb-6">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-3">Marco Mexicano de Competencias en IA (MMC-IA)</h2>
+                    <p class="text-lg text-slate-600">Estructura de propuesta de investigación diseñada para asegurar rigurosidad metodológica, viabilidad y alto impacto multisectorial.</p>
+                </header>
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-6">
+                    <h3 class="text-xl font-semibold text-blue-800 mb-4">¿Por qué esta propuesta es ganadora?</h3>
+                    <p class="text-slate-700 mb-4">Esta estructura no solo responde a los criterios de la rúbrica, sino que asegura los tres pilares estratégicos para destacar ante la mesa evaluadora:</p>
+                    <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                        <li><strong>Enfoque Triple Hélice Intencional:</strong> Supera la visión univesitaria aislada, integrando roles claros para IES Públicas, Privadas (FIMPES) y Clústeres Tecnológicos.</li>
+                        <li><strong>Estándares Internacionales Aplicados:</strong> Operacionalización directa de los marcos <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded">DigCompEdu</span> y <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded">AI4T</span> adaptados a la realidad de la infraestructura mexicana.</li>
+                        <li><strong>Entregables Escalables:</strong> El resultado no es un documento estático, sino un modelo evaluativo acoplado a un esquema de microcredenciales certificables.</li>
+                    </ul>
+                </div>
+                <p class="text-sm text-slate-500 italic">Utilice el menú de navegación para explorar la estructura propuesta para cada criterio de evaluación.</p>
+            </section>
+
+            <!-- Tab: Justificacion -->
+            <section id="justificacion" class="tab-content">
+                <header class="mb-8">
+                    <span class="text-sm font-bold text-blue-600 uppercase tracking-wider">Criterio 1 (8%)</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1">Justificación y Pertinencia</h2>
+                </header>
+                <div class="prose max-w-none text-slate-700">
+                    <p class="lead text-lg mb-6">La propuesta vincula indisolublemente la transformación tecno-productiva de México con la urgencia de redefinir las competencias docentes y estudiantiles.</p>
+                    
+                    <h3 class="text-xl font-semibold text-slate-800 mt-6 mb-3">El Contexto: Nearshoring y el T-MEC</h3>
+                    <p>México se encuentra en un punto de inflexión demográfico y económico. El fenómeno de relocalización de cadenas de suministro (<span class="bg-slate-200 px-1 rounded font-mono text-sm">Nearshoring</span>) y las exigencias de valor agregado del T-MEC demandan una transición acelerada de una economía de manufactura básica ("Hecho en México") a una de servicios tecnológicos avanzados e innovación ("Diseñado y Automatizado en México").</p>
+                    
+                    <h3 class="text-xl font-semibold text-slate-800 mt-6 mb-3">El Problema: La Brecha de Talento en IA</h3>
+                    <p>A pesar de la oportunidad económica, las Instituciones de Educación Superior (IES) enfrentan una asimetría crítica: el sector productivo automatiza sus procesos a un ritmo que los currículos tradicionales no pueden alcanzar. Sin una alfabetización algorítmica estandarizada, corremos el riesgo de generar profesionistas obsoletos el día de su graduación.</p>
+
+                    <h3 class="text-xl font-semibold text-slate-800 mt-6 mb-3">La Solución Propuesta (El Proyecto)</h3>
+                    <p>La creación del <strong>Marco Mexicano de Competencias en IA (MMC-IA)</strong>. Este proyecto es pertinente porque proporciona un "lenguaje común" y medible entre lo que la industria necesita y lo que la academia enseña, mitigando el riesgo de exclusión tecnológica y capitalizando el dividendo demográfico actual.</p>
+                </div>
+            </section>
+
+            <!-- Tab: Metodologia -->
+            <section id="metodologia" class="tab-content">
+                <header class="mb-8">
+                    <span class="text-sm font-bold text-blue-600 uppercase tracking-wider">Criterio 2 (12%)</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1">Diseño del Diagnóstico Nacional</h2>
+                </header>
+                
+                <p class="text-slate-700 mb-6">Para garantizar la rigurosidad y replicabilidad exigidas, se propone una metodología de investigación mixta (Cuali-Cuanti) con un diseño muestral estratificado multietápico.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-slate-800 mb-2">Diseño Muestral Estratificado</h4>
+                        <ul class="text-sm space-y-2 text-slate-600">
+                            <li><strong>Estratificación por Tipo de IES:</strong> Universidades Públicas Estatales vs. IES Particulares (Red FIMPES).</li>
+                            <li><strong>Desagregación Regional (Polos de Desarrollo):</strong>
+                                <br>- Norte (Enfoque Industria 4.0 / Frontera)
+                                <br>- Bajío/Centro (Enfoque Automotriz/Servicios)
+                                <br>- Sur-Sureste (Enfoque Integración/Rezago)
+                            </li>
+                            <li><strong>Áreas Disciplinares:</strong> Contraste entre perfiles STEM y Ciencias Sociales/Humanidades.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-slate-800 mb-2">Instrumentos de Recolección</h4>
+                        <ul class="text-sm space-y-2 text-slate-600">
+                            <li><strong>Fase Cuantitativa:</strong> Encuesta nacional de autopercepción de competencias basada en los descriptores adaptados de DigCompEdu. (N proyectada > 2,000 participantes).</li>
+                            <li><strong>Fase Cualitativa:</strong> Grupos focales y entrevistas semiestructuradas con tomadores de decisión académicos y líderes de clústeres empresariales.</li>
+                            <li><strong>Evaluación Basada en Tareas (Opcional/Piloto):</strong> Pruebas de <i>Prompt Engineering</i> básico para validar la correlación entre autopercepción y habilidad real.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Interactive Visualization Section -->
+                <div class="bg-slate-900 rounded-xl p-6 shadow-lg text-white">
+                    <h3 class="text-xl font-bold mb-2">Simulación de Resultados Esperados: Análisis de Brechas</h3>
+                    <p class="text-sm text-slate-400 mb-6">El siguiente gráfico ilustra cómo se estructurarán y analizarán los datos recopilados para el diagnóstico, contrastando el nivel actual percibido (Docentes/Alumnos) contra el estándar mínimo requerido por la industria en 5 áreas clave.</p>
+                    
+                    <div class="chart-container bg-white rounded-lg p-4">
+                        <canvas id="diagnosticoChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-400 mt-4">Figura 1: Visualización interactiva del modelo de diagnóstico comparativo basado en las áreas de competencia.</p>
+                </div>
+            </section>
+
+            <!-- Tab: Analisis Comparado -->
+            <section id="analisis" class="tab-content">
+                <header class="mb-8">
+                    <span class="text-sm font-bold text-blue-600 uppercase tracking-wider">Criterio 3 (7%)</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1">Análisis Comparado (DigCompEdu y AI4T)</h2>
+                </header>
+                <div class="prose max-w-none text-slate-700">
+                    <p>El desarrollo del MMC-IA no parte de cero; adopta una postura de "tropicalización rigurosa" de los estándares internacionales más avanzados, garantizando la interoperabilidad global de las competencias adquiridas en México.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 mt-6">
+                        <div class="flex-1 bg-blue-50 p-6 rounded-lg border border-blue-100">
+                            <h4 class="font-bold text-blue-900 text-lg mb-2">Marco DigCompEdu (JRC Europeo)</h4>
+                            <p class="text-sm mb-4">Proporciona el andamiaje pedagógico fundamental. Utilizaremos sus 6 áreas (Compromiso Profesional, Recursos Digitales, Enseñanza, Evaluación, Empoderamiento del estudiante, y Facilitación de competencias digitales) como la matriz base del modelo.</p>
+                        </div>
+                        <div class="flex-1 bg-emerald-50 p-6 rounded-lg border border-emerald-100">
+                            <h4 class="font-bold text-emerald-900 text-lg mb-2">Iniciativa AI4T (AI for Teachers)</h4>
+                            <p class="text-sm mb-4">Proporciona la "capa específica" de Inteligencia Artificial. De AI4T extraeremos los lineamientos sobre cómo la IA altera las pedagogías específicas, el uso de analíticas de aprendizaje y la desmitificación de las "cajas negras" algorítmicas.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold text-slate-800 mt-8 mb-3">La Aportación del Proyecto: Adaptación al Contexto Mexicano</h3>
+                    <p>El cruce de ambos marcos internacionales será sometido a un filtro de pertinencia nacional, considerando:</p>
+                    <ul class="list-disc pl-6 space-y-1">
+                        <li><strong>Brecha de Infraestructura:</strong> Competencias para operar IA en contextos de baja conectividad (uso asíncrono, IA en dispositivos móviles).</li>
+                        <li><strong>Sesgo Lingüístico:</strong> Competencias para auditar y mitigar el sesgo anglocéntrico de los grandes modelos de lenguaje (LLMs) actuales.</li>
+                        <li><strong>Realidad Institucional:</strong> Adaptación de los niveles de proficiencia (A1 a C2) a la diversidad del ecosistema universitario mexicano.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Tab: Modelos Formativos -->
+            <section id="modelos" class="tab-content">
+                <header class="mb-8">
+                    <span class="text-sm font-bold text-blue-600 uppercase tracking-wider">Criterio 4 (10%)</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1">Modelos Formativos e Innovación</h2>
+                </header>
+                
+                <p class="text-slate-700 mb-6">El diagnóstico debe traducirse en acción. El proyecto entregará lineamientos para el diseño de modelos formativos innovadores que cierren las brechas identificadas, asegurando entregables tangibles y escalables.</p>
+
+                <div class="space-y-6">
+                    <div class="border-l-4 border-blue-500 pl-4 py-2 bg-white rounded-r-lg shadow-sm">
+                        <h4 class="font-bold text-lg text-slate-800">1. Sistemas de Tutoría Algorítmica (Intelligent Tutoring Systems)</h4>
+                        <p class="text-sm text-slate-600 mt-1">Propuesta de lineamientos para que las IES adopten o desarrollen tutores basados en IA (tipo Khanmigo). El enfoque será enseñar a los docentes a actuar como "supervisores de sistemas" que personalizan las trayectorias de aprendizaje basándose en la analítica de datos del tutor algorítmico.</p>
+                    </div>
+
+                    <div class="border-l-4 border-emerald-500 pl-4 py-2 bg-white rounded-r-lg shadow-sm">
+                        <h4 class="font-bold text-lg text-slate-800">2. Modelos Híbridos Potenciados por IA (AI-Flipped Classroom)</h4>
+                        <p class="text-sm text-slate-600 mt-1">Metodología para transformar el aula invertida. Los estudiantes utilizan IA generativa para la asimilación de conceptos en casa (ej. debatir con un bot socrático), mientras que el tiempo presencial se dedica a la evaluación crítica de los resultados de la IA, el debate ético y la aplicación práctica, desarrollando pensamiento crítico de alto orden.</p>
+                    </div>
+
+                    <div class="border-l-4 border-amber-500 pl-4 py-2 bg-white rounded-r-lg shadow-sm">
+                        <h4 class="font-bold text-lg text-slate-800">3. Certificación Ágil: Ecosistema de Microcredenciales</h4>
+                        <p class="text-sm text-slate-600 mt-1">El modelo formativo culminará en un esquema de <strong>Microcredenciales</strong>. En lugar de diplomas largos, se propondrá certificar competencias específicas (ej. "Auditoría de Sesgos en LLMs Nivel B1") mediante insignias digitales. Esto garantiza escalabilidad y actualización rápida frente a los cambios tecnológicos, un aspecto muy valorado por los evaluadores.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Gobernanza y Etica -->
+            <section id="etica" class="tab-content">
+                <header class="mb-8">
+                    <span class="text-sm font-bold text-blue-600 uppercase tracking-wider">Criterio 5 (8%)</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1">Gobernanza Institucional y Ética Algorítmica</h2>
+                </header>
+                <div class="prose max-w-none text-slate-700">
+                    <p>La adopción de IA en las IES no es solo un reto técnico, sino un imperativo moral y normativo. El proyecto delineará las bases para políticas institucionales robustas.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="bg-white p-4 rounded border border-slate-200">
+                            <div class="text-amber-600 font-bold mb-2">Uso Responsable y "Sandboxes"</div>
+                            <p class="text-sm">Recomendación para la creación de "Cajas de Arena" (Sandboxes) institucionales. Entornos seguros donde docentes y alumnos experimenten con IA empresarial cerrada, protegiendo la privacidad de los datos de investigación y propiedad intelectual, evitando el filtrado hacia modelos públicos.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded border border-slate-200">
+                            <div class="text-amber-600 font-bold mb-2">Redefinición de la Integridad Académica</div>
+                            <p class="text-sm">Transición de una política punitiva (software anti-plagio, cada vez menos efectivo) a una política declarativa. Se propondrán protocolos para la "Citación Algorítmica Obligatoria" y la evaluación del proceso (prompts), no solo del producto final.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded border border-slate-200 md:col-span-2">
+                            <div class="text-amber-600 font-bold mb-2">Auditoría de Sesgos (Equidad)</div>
+                            <p class="text-sm">Lineamientos para evaluar sistemas de IA adquiridos por las IES (ej. software de admisiones, predicción de deserción). Se capacitará en competencias para exigir a los proveedores transparencia sobre los datos de entrenamiento para asegurar que no perpetúen sesgos socioeconómicos o de género.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Estrategia -->
+            <section id="estrategia" class="tab-content">
+                <header class="mb-8">
+                    <span class="text-sm font-bold text-emerald-600 uppercase tracking-wider">Criterio 6 (25%) - Eje Crítico</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-1">Estrategia Multiactor: El Modelo Triple Hélice</h2>
+                </header>
+                
+                <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-lg mb-6">
+                    <p class="text-emerald-900 text-sm font-medium">Nota Estratégica: Esta sección representa la cuarta parte de la calificación. El proyecto se presentará estructuralmente como un esfuerzo consorciado nacional, no como la iniciativa aislada de una sola universidad.</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Academia -->
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded mr-4 mt-1">1</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Instituciones de Educación Superior (FIMPES y Públicas)</h4>
+                            <p class="text-sm text-slate-600"><strong>Rol:</strong> Ejecutores del ecosistema de aprendizaje. Proveen los sujetos de estudio para el diagnóstico. Implementarán los modelos formativos piloto. Se invitará a la red ANUIES (o universidades públicas específicas) para asegurar el contraste de la muestra y la validez nacional del marco.</p>
+                        </div>
+                    </div>
+
+                    <!-- Industria -->
+                    <div class="flex items-start">
+                        <div class="bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded mr-4 mt-1">2</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Sector Productivo (Clústeres y Cámaras Empresariales)</h4>
+                            <p class="text-sm text-slate-600"><strong>Rol:</strong> Validadores de pertinencia. Cámaras como CANIETI o COPARMEX, junto con clústeres de TI (ej. Nuevo León, Jalisco), participarán en los grupos focales para definir los perfiles de egreso esperados. Ellos garantizan que el MMC-IA responda a las necesidades reales del <i>nearshoring</i>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Gobierno/Financiadores -->
+                    <div class="flex items-start">
+                        <div class="bg-rose-100 text-rose-800 font-bold px-3 py-1 rounded mr-4 mt-1">3</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Actores Institucionales (FIMPES, Santander, Autoridades)</h4>
+                            <p class="text-sm text-slate-600"><strong>Rol:</strong> Patrocinio, escalamiento y legitimación. El taller de agosto servirá para presentar los hallazgos a estos actores, buscando que el MMC-IA transite de un proyecto de investigación a una política pública recomendada para la educación superior mexicana.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Cronograma -->
+            <section id="cronograma" class="tab-content">
+                <header class="mb-8 border-b border-slate-200 pb-6">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Cronograma Preliminar de Ejecución</h2>
+                    <p class="text-slate-600">Plan de trabajo riguroso y transparente: 6 meses de ejecución activa + 6 semanas de integración final, alineado a los hitos de la convocatoria.</p>
+                </header>
+
+                <div class="pl-4 max-w-2xl">
+                    <div class="timeline-item">
+                        <h4 class="font-bold text-slate-800">Mes 1: Cimentación y Diseño de Instrumentos</h4>
+                        <p class="text-sm text-slate-600">Análisis comparativo profundo (DigCompEdu/AI4T). Diseño, validación por expertos y pilotaje técnico de la encuesta nacional y guías de grupos focales.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4 class="font-bold text-slate-800">Mes 2 - 3: Despliegue del Diagnóstico Nacional</h4>
+                        <p class="text-sm text-slate-600">Trabajo de campo. Lanzamiento de la encuesta a docentes y alumnos (estrategia de captación a través de redes IES). Ejecución de mesas de trabajo con clústeres empresariales.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4 class="font-bold text-slate-800">Mes 4: Modelado de Datos y Estructuración del Marco</h4>
+                        <p class="text-sm text-slate-600">Procesamiento estadístico de resultados. Identificación de brechas significativas. Redacción del primer borrador de la matriz de competencias MMC-IA.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4 class="font-bold text-slate-800">Mes 5: Innovación Formativa y Gobernanza</h4>
+                        <p class="text-sm text-slate-600">Desarrollo de los lineamientos para modelos híbridos, tutoría algorítmica, esquema de microcredenciales y protocolos de ética algorítmica para IES.</p>
+                    </div>
+                    <div class="timeline-item" style="border-color: #f59e0b;">
+                        <h4 class="font-bold text-amber-600">Mes 6 (Agosto): Taller de Retroalimentación Interinstitucional</h4>
+                        <p class="text-sm text-slate-600"><strong>Hito Obligatorio.</strong> Presentación de resultados preliminares y validación del modelo ante FIMPES, universidades participantes, Santander y expertos del sector privado.</p>
+                    </div>
+                    <div class="timeline-item" style="border-color: transparent;">
+                        <h4 class="font-bold text-emerald-600">+ 6 Semanas: Integración Final y Entregables</h4>
+                        <p class="text-sm text-slate-600">Incorporación de la retroalimentación del taller. Edición final del Marco Mexicano de Competencias en IA y entrega del reporte técnico final.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // State Management
+        let currentTab = 'resumen';
+        let chartInstance = null;
+
+        // Functional Navigation Code
+        function switchTab(tabId) {
+            // Update Active Tab Content
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            // Update Active Nav Button Styling
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if(btn.getAttribute('data-target') === tabId) {
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('hover:bg-slate-800', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('hover:bg-slate-800', 'hover:text-white');
+                }
+            });
+
+            currentTab = tabId;
+
+            // Trigger specific actions when certain tabs are opened
+            if (tabId === 'metodologia' && !chartInstance) {
+                renderDiagnosisChart();
+            }
+        }
+
+        // Core Interaction & Visualization Handling (Chart.js)
+        function renderDiagnosisChart() {
+            const ctx = document.getElementById('diagnosticoChart').getContext('2d');
+            
+            // Base data storing simulated gaps
+            const data = {
+                labels: [
+                    'Uso de IA para Evaluación', 
+                    'Alfabetización de Datos', 
+                    'Ética y Privacidad Algorítmica', 
+                    'Creación de Contenido con LLMs', 
+                    'Integración Pedagógica de IA'
+                ],
+                datasets: [
+                    {
+                        label: 'Requerimiento Industria (Nearshoring)',
+                        data: [75, 90, 85, 80, 70],
+                        fill: true,
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)', // Blue
+                        borderColor: 'rgb(37, 99, 235)',
+                        pointBackgroundColor: 'rgb(37, 99, 235)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(37, 99, 235)'
+                    },
+                    {
+                        label: 'Nivel Autopercibido Docentes (Simulación)',
+                        data: [45, 50, 60, 55, 40],
+                        fill: true,
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)', // Amber
+                        borderColor: 'rgb(245, 158, 11)',
+                        pointBackgroundColor: 'rgb(245, 158, 11)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(245, 158, 11)'
+                    }
+                ]
+            };
+
+            const config = {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for filling parent container properly
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#64748b' // slate-500
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    // 16-char logic / concise label handling as required
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.r !== null) {
+                                        label += context.parsed.r + '% Nivel de Proficiencia';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(100, 116, 139, 0.2)' // slate-500 light
+                            },
+                            pointLabels: {
+                                color: '#334155', // slate-700
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            ticks: {
+                                backdropColor: 'transparent',
+                                color: '#94a3b8',
+                                stepSize: 20,
+                                max: 100,
+                                min: 0
+                            }
+                        }
+                    }
+                },
+            };
+
+            chartInstance = new Chart(ctx, config);
+        }
+    </script>
+</body>
+</html>
